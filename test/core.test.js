@@ -1,0 +1,88 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert");
+const S = require("../src/core.js");
+
+test("toM converts feet and keeps metres", () => {
+  assert.ok(Math.abs(S.toM(10, "ft") - 3.048) < 1e-9);
+  assert.strictEqual(S.toM(5, "m"), 5);
+  assert.ok(Number.isNaN(S.toM("", "m")));
+});
+
+test("effectiveArea of a flat roof is just its footprint", () => {
+  // 4 m gutter, 3 m back to the ridge, no pitch: 12 m2.
+  assert.strictEqual(S.effectiveArea(4, 3, 0), 12);
+});
+
+test("effectiveArea adds half the upright face for a pitch", () => {
+  // 8 m x 4 m run at 30 degrees: rise 2.309, effective 8 x (4 + 1.1547).
+  const a = S.effectiveArea(8, 4, 30);
+  assert.ok(Math.abs(a - 41.238) < 0.01);
+  // Steeper always catches more than flatter for the same footprint.
+  assert.ok(S.effectiveArea(8, 4, 45) > S.effectiveArea(8, 4, 15));
+});
+
+test("flowFromArea uses 75 mm/hr by default (~0.0208 l/s per m2)", () => {
+  assert.ok(Math.abs(S.flowFromArea(18, 75) - 0.375) < 1e-6);
+  assert.ok(Math.abs(S.flowFromArea(12) - 0.25) < 1e-6); // default intensity
+});
+
+test("pickGutter takes the smallest gutter that carries the flow", () => {
+  assert.strictEqual(S.pickGutter(0.25, "end").gutterMm, 75);
+  assert.strictEqual(S.pickGutter(1.0, "end").gutterMm, 115);
+  assert.strictEqual(S.pickGutter(2.1, "end").gutterMm, 150);
+  // Too much for any single end outlet.
+  assert.strictEqual(S.pickGutter(3.0, "end"), null);
+});
+
+test("a centre outlet lets a smaller gutter carry the same flow", () => {
+  // 1.0 l/s needs a 115 mm gutter at the end but only 100 mm in the middle.
+  assert.strictEqual(S.pickGutter(1.0, "end").gutterMm, 115);
+  assert.strictEqual(S.pickGutter(1.0, "centre").gutterMm, 100);
+});
+
+test("downpipesFor splits a roof bigger than one outlet can drain", () => {
+  const big = S.GUTTERS[S.GUTTERS.length - 1]; // 150 mm, 103 m2 per end outlet
+  assert.strictEqual(S.downpipesFor(90, big, "end"), 1);
+  assert.strictEqual(S.downpipesFor(150, big, "end"), 2);
+  assert.strictEqual(S.downpipesFor(150, big, "centre"), 1); // centre doubles reach
+});
+
+test("plan: a modest flat-roofed extension, one end outlet", () => {
+  const r = S.plan({ eaves: 10, run: 6, unit: "m", pitch: 0, outlet: "end" });
+  assert.strictEqual(r.effAreaM2, 60);
+  assert.strictEqual(r.flowLs, 1.25);
+  assert.strictEqual(r.gutterMm, 125);
+  assert.strictEqual(r.outletMm, 75);
+  assert.strictEqual(r.downpipes, 1);
+  assert.ok(r.tight); // 91% of the gutter's rated flow, worth noting
+});
+
+test("plan: a pitched roof lands on a 115 mm gutter", () => {
+  const r = S.plan({ eaves: 8, run: 4, unit: "m", pitch: 30, outlet: "end" });
+  assert.strictEqual(r.effAreaM2, 41.2);
+  assert.strictEqual(r.gutterMm, 115);
+  assert.strictEqual(r.downpipes, 1);
+  assert.ok(r.riseM > 2.3 && r.riseM < 2.32);
+});
+
+test("plan: a big roof is split across two downpipes", () => {
+  const r = S.plan({ eaves: 20, run: 10, unit: "m", pitch: 0, outlet: "end" });
+  assert.strictEqual(r.effAreaM2, 200);
+  assert.strictEqual(r.gutterMm, 150);
+  assert.strictEqual(r.downpipes, 2);
+  assert.ok(r.split); // one outlet of even the largest gutter wasn't enough
+  assert.strictEqual(r.areaPerPipe, 100);
+});
+
+test("plan: a heavier design rainfall pushes the gutter up a size", () => {
+  const mild = S.plan({ eaves: 8, run: 5, unit: "m", pitch: 0, intensity: 75, outlet: "end" });
+  const storm = S.plan({ eaves: 8, run: 5, unit: "m", pitch: 0, intensity: 150, outlet: "end" });
+  assert.ok(storm.flowLs > mild.flowLs);
+  assert.ok(storm.gutterMm >= mild.gutterMm);
+});
+
+test("plan returns null until the roof size is given", () => {
+  assert.strictEqual(S.plan({ eaves: "", run: "6" }), null);
+  assert.strictEqual(S.plan({}), null);
+});

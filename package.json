@@ -1,0 +1,10 @@
+{
+  "name": "spoutwell",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The gutter size and the downpipes a roof needs to carry its rain away, from the roof size and pitch. Runs in the browser, nothing uploaded. With Drip the raindrop.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "MIT"
+}
