@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Spoutwell — gutter &amp; downpipe planner</title>
+<meta name="description" content="Put in your roof size and pitch and Spoutwell works out the gutter size and how many downpipes it needs to carry the rain away without spilling. Runs in your browser, nothing uploaded." />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232c6e8f'/%3E%3Cpath d='M16 6 C16 6 9 15 9 20 a7 7 0 0 0 14 0 C23 15 16 6 16 6 Z' fill='%23bfe3f2'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header class="top">
+  <h1>Spoutwell</h1>
+  <p class="lede">The gutter size and the downpipes a roof needs to carry its rain away without spilling over the wall. Put in the roof size and its pitch, and it works out the gutter and the drops.</p>
+</header>
+
+<main class="wrap">
+  <form id="form" class="panel" autocomplete="off">
+    <fieldset>
+      <legend>The roof</legend>
+      <div class="grid">
+        <label>Gutter length<input id="eaves" inputmode="decimal" placeholder="8" /></label>
+        <label>Run back to the ridge<input id="run" inputmode="decimal" placeholder="4" /></label>
+        <label>Measured in
+          <select id="unit"><option value="m" selected>metres</option><option value="ft">feet</option><option value="cm">cm</option></select>
+        </label>
+        <label>Roof pitch (°)<input id="pitch" inputmode="decimal" placeholder="30" /></label>
+      </div>
+      <p class="hint">The gutter length runs along the eave. The run is the flat distance from the gutter back to the ridge for the slope that drains into it. Use 0° for a flat roof.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>The weather and the outlet</legend>
+      <div class="grid">
+        <label>Design rainfall (mm/hr)<input id="intensity" inputmode="decimal" placeholder="75" /></label>
+        <label>Downpipe position
+          <select id="outlet"><option value="end" selected>At one end</option><option value="centre">In the middle</option></select>
+        </label>
+      </div>
+      <p class="hint">75 mm/hr is the standard figure for a UK home (a short, hard summer downpour); push it up on an exposed or flood-prone spot. A downpipe in the middle, fed from both ends, drains about twice the roof of one at the end.</p>
+    </fieldset>
+  </form>
+
+  <section id="out" class="panel out" aria-live="polite"></section>
+</main>
+
+<div id="drip-dock" class="drip-dock">
+  <button id="drip" class="drip" data-mood="calm" aria-describedby="drip-bubble" type="button" title="Drip the raindrop">
+    <svg viewBox="0 0 64 64" width="56" height="56" aria-hidden="true">
+      <path d="M32 8 C32 8 16 28 16 40 a16 16 0 0 0 32 0 C48 28 32 8 32 8 Z" fill="#7fc4e0"/>
+      <path d="M32 8 C32 8 16 28 16 40 a16 16 0 0 0 32 0 C48 28 32 8 32 8 Z" fill="none" stroke="#2c6e8f" stroke-width="2"/>
+      <circle class="eye" cx="26" cy="40" r="3.2" fill="#163844"/>
+      <circle class="eye" cx="38" cy="40" r="3.2" fill="#163844"/>
+      <path class="mouth" d="M26 47 q6 4 12 0" stroke="#163844" stroke-width="2" fill="none" stroke-linecap="round"/>
+    </svg>
+  </button>
+  <div id="drip-bubble" class="drip-bubble" role="status" aria-live="polite"></div>
+  <button id="drip-hide" class="drip-hide" type="button" aria-label="Hide Drip">×</button>
+</div>
+
+<footer class="foot">
+  <p>Gutter and downpipe figures follow Approved Document H (England) Table 1, which follows BS EN 12056-3, for a half-round gutter laid level with a sharp-edged outlet. An ogee or deepflow gutter, or a slight fall, carries more. Check against your gutter maker's own flow table and your local rules before you buy. Runs entirely in your browser.</p>
+</footer>
+
+<script src="src/core.js"></script>
+<script src="src/app.js"></script>
+<script src="src/drip.js"></script>
+</body>
+</html>
