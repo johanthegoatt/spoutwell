@@ -6,7 +6,7 @@
   "use strict";
   var S = window.Spoutwell;
   var $ = function (id) { return document.getElementById(id); };
-  var ids = ["eaves", "run", "unit", "pitch", "intensity", "outlet"];
+  var ids = ["eaves", "run", "unit", "pitch", "intensity", "outlet", "drop"];
   var el = {};
   ids.forEach(function (id) { el[id] = $(id); });
   var out = $("out");
@@ -83,6 +83,19 @@
 
     notes.push('<div class="note good"><b>The fall:</b> you can lay a half-round gutter dead level, but a slight tip (' + r.fall + ') clears standing water and carries a touch more. Hold the back edge up on the brackets, about one bracket per metre.</div>');
 
+    if (r.parts) {
+      var p = r.parts, li = [];
+      li.push('<b>' + p.gutterPieces + '</b> gutter lengths (' + p.gutterPieceM + ' m each)');
+      if (p.unions) li.push('<b>' + p.unions + '</b> union clips to join them');
+      li.push('<b>' + p.brackets + '</b> fascia brackets, about every ' + p.bracketSpacingM + ' m');
+      li.push('<b>' + p.stopEnds + '</b> stop-ends and <b>' + p.runningOutlets + '</b> running outlet' + (p.runningOutlets > 1 ? 's' : ''));
+      if (p.downpipe) {
+        var d = p.downpipe;
+        li.push('<b>' + d.lengthM + ' m</b> of downpipe (' + d.dropM + ' m per pipe), <b>' + d.offsetBends + '</b> offset bends, <b>' + d.clips + '</b> clips and <b>' + d.shoes + '</b> shoe' + (d.shoes > 1 ? 's' : ''));
+      }
+      notes.push('<div class="note"><b>Parts to buy:</b><ul class="list">' + li.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' + (p.downpipe ? '' : 'Add the eave-to-ground drop for the downpipe parts too.') + '</div>');
+    }
+
     if (r.outlet === "end") {
       notes.push('<div class="note"><b>Tip:</b> moving the downpipe to the middle of the run, fed from both ends, would let the same gutter drain roughly twice this roof, or drop it a size.</div>');
     }
@@ -104,7 +117,7 @@
     var s = readState();
     var r = S.plan({
       eaves: s.eaves, run: s.run, unit: s.unit,
-      pitch: s.pitch, intensity: s.intensity, outlet: s.outlet
+      pitch: s.pitch, intensity: s.intensity, outlet: s.outlet, drop: s.drop
     });
     render(r, s);
     syncUrl(s);
