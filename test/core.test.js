@@ -86,3 +86,34 @@ test("plan returns null until the roof size is given", () => {
   assert.strictEqual(S.plan({ eaves: "", run: "6" }), null);
   assert.strictEqual(S.plan({}), null);
 });
+
+test("gutterParts counts the lengths, joints, brackets and stop-ends", () => {
+  const S = require("../src/core.js");
+  const p = S.gutterParts(8000, 1, {});
+  assert.strictEqual(p.gutterPieces, 4);   // 8 m in 2 m lengths
+  assert.strictEqual(p.unions, 3);         // a joint between each
+  assert.strictEqual(p.brackets, 9);       // ~1 m centres plus the ends
+  assert.strictEqual(p.stopEnds, 2);
+  assert.strictEqual(p.runningOutlets, 1);
+  assert.strictEqual(p.downpipe, null);    // no drop given
+});
+
+test("gutterParts adds the downpipe run when a drop is given", () => {
+  const S = require("../src/core.js");
+  const p = S.gutterParts(8000, 2, { dropMm: 3000 });
+  assert.strictEqual(p.runningOutlets, 2);
+  assert.ok(p.downpipe);
+  assert.strictEqual(p.downpipe.dropM, 3);
+  assert.strictEqual(p.downpipe.lengthM, 6);   // 3 m x 2 pipes
+  assert.strictEqual(p.downpipe.shoes, 2);
+  assert.strictEqual(p.downpipe.offsetBends, 4); // a swan-neck per pipe
+  assert.strictEqual(p.downpipe.clips, p.downpipe.clipsEach * 2);
+});
+
+test("plan carries the parts list sized to the eaves, not the slope depth", () => {
+  const S = require("../src/core.js");
+  const r = S.plan({ eaves: "8", run: "4", unit: "m", pitch: "35", drop: "3" });
+  assert.ok(r.parts);
+  assert.strictEqual(r.parts.gutterPieces, 4); // 8 m eaves in 2 m lengths, not the 4 m run
+  assert.ok(r.parts.downpipe && r.parts.downpipe.dropM === 3);
+});
