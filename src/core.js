@@ -121,6 +121,56 @@
     return Math.max(1, Math.ceil(areaM2 / cap - 1e-9));
   }
 
+  // ------------------------------------------------------------- parts
+
+  // Gutter comes in standard lengths joined with a union clip; it's held on
+  // fascia brackets at about 1 m centres (0.5 m where it snows), with a bracket
+  // close to every joint, stop-end and outlet. Each downpipe needs a running
+  // outlet, a swan-neck of two offset bends to reach back to the wall, clips
+  // down its length and a shoe at the bottom. Figures are the common plastic
+  // gutter-maker fitting instructions (FloPlast / Marley half-round).
+  var GUTTER_PIECE_MM = 2000;    // a standard half-round gutter length
+  var BRACKET_SPACING_MM = 1000; // fascia bracket centres
+  var CLIP_SPACING_MM = 2000;    // downpipe clip centres
+
+  function gutterParts(runMm, outletCount, opts) {
+    opts = opts || {};
+    var piece = opts.gutterPieceMm > 0 ? opts.gutterPieceMm : GUTTER_PIECE_MM;
+    var brkt = opts.bracketSpacingMm > 0 ? opts.bracketSpacingMm : BRACKET_SPACING_MM;
+    var outlets = Math.max(1, Math.round(outletCount) || 1);
+
+    var pieces = Math.max(1, Math.ceil(runMm / piece - 1e-9));
+    var unions = Math.max(0, pieces - 1);                  // one clip per joint
+    var brackets = Math.max(2, Math.ceil(runMm / brkt - 1e-9) + 1);
+    var stopEnds = 2;                                      // one at each end of the run
+
+    var out = {
+      gutterPieceM: round1(piece / 1000),
+      gutterPieces: pieces,
+      unions: unions,
+      brackets: brackets,
+      bracketSpacingM: round1(brkt / 1000),
+      stopEnds: stopEnds,
+      runningOutlets: outlets,
+      downpipe: null
+    };
+
+    var dropMm = opts.dropMm > 0 ? opts.dropMm : 0;
+    if (dropMm > 0) {
+      var clipSpace = opts.clipSpacingMm > 0 ? opts.clipSpacingMm : CLIP_SPACING_MM;
+      var clipsEach = Math.max(2, Math.ceil(dropMm / clipSpace - 1e-9) + 1);
+      out.downpipe = {
+        dropM: round1(dropMm / 1000),
+        lengthM: round1((dropMm * outlets) / 1000),       // total pipe to buy
+        clipsEach: clipsEach,
+        clips: clipsEach * outlets,
+        shoes: outlets,
+        offsetBends: 2 * outlets                          // a swan-neck per pipe
+      };
+    }
+    return out;
+  }
+
   // ------------------------------------------------------------- main
 
   // Everything arrives as strings from the form. Returns null when the roof
@@ -168,6 +218,11 @@
     var riseM = run * Math.tan(pitch * Math.PI / 180);
     var slopeM = Math.sqrt(run * run + riseM * riseM); // true slope length
 
+    // The parts list: gutter lengths, joints, brackets and stop-ends, plus the
+    // downpipe run if a drop to the ground was given. The gutter runs along the
+    // eaves, so its length is the eaves, not the slope depth.
+    var parts = gutterParts(eaves * 1000, downpipes, { dropMm: (toM(input.drop, unit) || 0) * 1000 });
+
     return {
       unit: unit,
       pitch: round1(pitch),
@@ -187,6 +242,7 @@
       usedPct: usedPct,
       tight: usedPct >= 90,
       split: split,
+      parts: parts,
       // A gutter laid dead level works to these figures; a gentle fall towards
       // the outlet lets it carry a little more and clears standing water.
       fall: "1:600 towards the outlet (about 1.7 mm per metre)"
@@ -200,6 +256,7 @@
     outletFactor: outletFactor,
     pickGutter: pickGutter,
     downpipesFor: downpipesFor,
+    gutterParts: gutterParts,
     plan: plan,
     GUTTERS: GUTTERS,
     DEFAULT_INTENSITY: DEFAULT_INTENSITY
