@@ -94,6 +94,11 @@
         li.push('<b>' + d.lengthM + ' m</b> of downpipe (' + d.dropM + ' m per pipe), <b>' + d.offsetBends + '</b> offset bends, <b>' + d.clips + '</b> clips and <b>' + d.shoes + '</b> shoe' + (d.shoes > 1 ? 's' : ''));
       }
       notes.push('<div class="note"><b>Parts to buy:</b><ul class="list">' + li.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' + (p.downpipe ? '' : 'Add the eave-to-ground drop for the downpipe parts too.') + '</div>');
+
+      if (p.expansion) {
+        var ex = p.expansion;
+        notes.push('<div class="note warn"><b>Leave room to expand:</b> plastic gutter grows in the sun and shrinks in the frost, about ' + ex.totalMovementMm + ' mm over this run across a warm-to-cold swing. So don\'t fit it tight: cut each length about <b>' + ex.installGapMm + ' mm</b> short of the stop inside the union (a bit more in cold weather, tighter in the heat), to the expansion mark on the fitting, and sit the gutter loose in the brackets so it can slide. Each union and outlet is the expansion joint.</div>');
+      }
     }
 
     if (r.outlet === "end") {
