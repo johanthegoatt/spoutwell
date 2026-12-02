@@ -144,6 +144,21 @@
     var brackets = Math.max(2, Math.ceil(runMm / brkt - 1e-9) + 1);
     var stopEnds = 2;                                      // one at each end of the run
 
+    // Thermal expansion. Plastic gutter grows and shrinks a lot with the
+    // weather, so it's never fitted hard end to end: each union and outlet is an
+    // expansion joint, with the gutter cut short of the stop inside it by a
+    // marked gap so it has room to grow, and it sits loose in the brackets to
+    // slide. uPVC moves about 0.06 mm for every metre of length and every degree
+    // of temperature change; a gutter in the sun then a frost sees roughly a
+    // 40-degree swing. The gap to leave at each joint covers the movement of one
+    // length; leave a touch more in the cold and butt it tighter in the heat.
+    // (FloPlast / Marley fitting guidance.)
+    var coeff = 0.06; // mm per metre per degree C, uPVC
+    var swing = opts.tempSwingC > 0 ? opts.tempSwingC : 40;
+    var pieceM = piece / 1000, runM = runMm / 1000;
+    var perPieceMovement = coeff * pieceM * swing;
+    var installGap = Math.max(3, Math.min(10, round1(perPieceMovement)));
+
     var out = {
       gutterPieceM: round1(piece / 1000),
       gutterPieces: pieces,
@@ -152,6 +167,12 @@
       bracketSpacingM: round1(brkt / 1000),
       stopEnds: stopEnds,
       runningOutlets: outlets,
+      expansion: {
+        tempSwingC: swing,
+        perPieceMovementMm: round1(perPieceMovement),
+        totalMovementMm: round1(coeff * runM * swing),
+        installGapMm: installGap
+      },
       downpipe: null
     };
 
