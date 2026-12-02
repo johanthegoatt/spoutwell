@@ -117,3 +117,18 @@ test("plan carries the parts list sized to the eaves, not the slope depth", () =
   assert.strictEqual(r.parts.gutterPieces, 4); // 8 m eaves in 2 m lengths, not the 4 m run
   assert.ok(r.parts.downpipe && r.parts.downpipe.dropM === 3);
 });
+
+test("gutterParts works out the expansion gap to leave at each joint", () => {
+  const p = S.gutterParts(8000, 1, {});
+  assert.ok(p.expansion);
+  assert.strictEqual(p.expansion.tempSwingC, 40);
+  assert.strictEqual(p.expansion.perPieceMovementMm, 4.8); // 0.06 x 2 m x 40 C
+  assert.strictEqual(p.expansion.totalMovementMm, 19.2);   // 0.06 x 8 m x 40 C
+  assert.strictEqual(p.expansion.installGapMm, 4.8);
+});
+
+test("a bigger temperature swing means more movement", () => {
+  const mild = S.gutterParts(8000, 1, { tempSwingC: 20 });
+  const harsh = S.gutterParts(8000, 1, { tempSwingC: 50 });
+  assert.ok(harsh.expansion.totalMovementMm > mild.expansion.totalMovementMm);
+});
