@@ -105,6 +105,9 @@
       notes.push('<div class="note"><b>Tip:</b> moving the downpipe to the middle of the run, fed from both ends, would let the same gutter drain roughly twice this roof, or drop it a size.</div>');
     }
 
+    var soak = S.soakaway(r.effAreaM2);
+    notes.push('<div class="note"><b>Where it drains:</b> if the downpipe can\'t join a surface-water sewer it goes to a soakaway — and the Regs put that at least <b>' + soak.minDistanceM + ' m</b> from the house, and off the boundary, so it can\'t soften the ground under the footings (Approved Document H3). As a rough start it needs to hold about ' + soak.storeVolumeM3 + ' m³ of water off this roof: a stone-filled pit of about ' + soak.rubblePitM3 + ' m³ (it only holds water in the gaps), or ' + soak.crateM3 + ' m³ of soakaway crates. Size it properly from a soakage test (BRE Digest 365) before you dig.</div>');
+
     out.innerHTML =
       '<div class="headline"><div class="big"><span>' + r.gutterMm + ' mm</span> gutter</div>' +
       '<div class="sub">' + r.downpipes + ' × ' + r.outletMm + ' mm downpipe' + (r.downpipes > 1 ? 's' : '') + ' · ' + r.pitch + '° roof · ' + r.effAreaM2 + ' m² caught</div></div>' +
