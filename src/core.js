@@ -192,6 +192,36 @@
     return out;
   }
 
+  // ------------------------------------------------------------- soakaway
+
+  // Where the downpipe water ends up. If it can't join a surface-water sewer it
+  // soaks into the ground through a soakaway — a pit or crate that holds the
+  // runoff and lets it drain away between storms. Two things matter and both are
+  // in the Building Regs. First, the hard one: a soakaway must sit at least 5 m
+  // from the building (and off a boundary) so it can't soften the ground under
+  // the foundations (Approved Document H3). Second, how big: it has to hold the
+  // rain off the roof during a storm faster than it drains. The real size comes
+  // from a percolation (soakage) test and BRE Digest 365; this is a first-pass
+  // volume from the drained area and a design storm depth, so you know the rough
+  // scale and that a test is needed before you dig. A stone-filled pit only
+  // holds water in the gaps (~30% of its dug volume); plastic crates hold ~95%.
+  var SOAKAWAY = { minDistanceM: 5, defaultStormMm: 20, rubbleVoid: 0.30, crateVoid: 0.95 };
+
+  function soakaway(areaM2, opts) {
+    opts = opts || {};
+    var a = Number(areaM2) > 0 ? Number(areaM2) : 0;
+    var storm = Number(opts.stormMm) > 0 ? Number(opts.stormMm) : SOAKAWAY.defaultStormMm;
+    var store = a * (storm / 1000); // m3 of runoff to hold
+    return {
+      drainedAreaM2: round1(a),
+      stormMm: round1(storm),
+      storeVolumeM3: round2(store),
+      rubblePitM3: round2(store / SOAKAWAY.rubbleVoid),
+      crateM3: round2(store / SOAKAWAY.crateVoid),
+      minDistanceM: SOAKAWAY.minDistanceM
+    };
+  }
+
   // ------------------------------------------------------------- main
 
   // Everything arrives as strings from the form. Returns null when the roof
@@ -278,7 +308,9 @@
     pickGutter: pickGutter,
     downpipesFor: downpipesFor,
     gutterParts: gutterParts,
+    soakaway: soakaway,
     plan: plan,
+    SOAKAWAY: SOAKAWAY,
     GUTTERS: GUTTERS,
     DEFAULT_INTENSITY: DEFAULT_INTENSITY
   };
