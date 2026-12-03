@@ -132,3 +132,23 @@ test("a bigger temperature swing means more movement", () => {
   const harsh = S.gutterParts(8000, 1, { tempSwingC: 50 });
   assert.ok(harsh.expansion.totalMovementMm > mild.expansion.totalMovementMm);
 });
+
+test("soakaway: a first-pass storage volume, pit and crate sizes, and the 5 m rule", () => {
+  const s = S.soakaway(60); // default 20 mm storm
+  assert.strictEqual(s.drainedAreaM2, 60);
+  assert.strictEqual(s.stormMm, 20);
+  assert.strictEqual(s.storeVolumeM3, 1.2);   // 60 * 0.020
+  assert.strictEqual(s.rubblePitM3, 4);       // 1.2 / 0.30 (a pit holds ~30%)
+  assert.strictEqual(s.crateM3, 1.26);        // 1.2 / 0.95
+  assert.strictEqual(s.minDistanceM, 5);
+});
+
+test("soakaway: a custom storm depth scales the volume", () => {
+  assert.strictEqual(S.soakaway(50, { stormMm: 30 }).storeVolumeM3, 1.5); // 50 * 0.030
+});
+
+test("soakaway: no area gives a zero volume, not NaN", () => {
+  const s = S.soakaway(0);
+  assert.strictEqual(s.storeVolumeM3, 0);
+  assert.strictEqual(s.minDistanceM, 5);
+});
