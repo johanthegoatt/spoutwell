@@ -102,6 +102,25 @@
     return outlet === "centre" ? 2 : 1;
   }
 
+  // How far to tip the gutter towards the outlet. The capacity table is for a
+  // level gutter, so any fall is a bonus, but a gentle one clears standing water
+  // and the debris that sits in it. The trade range is about 1:600 (gentle) to
+  // 1:350 (as steep as looks right next to a level eaves). `fallLengthM` is the
+  // length that actually falls: the whole gutter to an end outlet, or half of it
+  // to a centre outlet (each side tips inwards). Returns the drop at each end of
+  // that range, in mm.
+  var FALL = { gentle: 600, steep: 350 };
+  function gutterFall(fallLengthM) {
+    var len = Number(fallLengthM) > 0 ? Number(fallLengthM) : 0;
+    return {
+      lengthM: round2(len),
+      minDropMm: round1(len * 1000 / FALL.gentle),
+      maxDropMm: round1(len * 1000 / FALL.steep),
+      perMetreMinMm: round1(1000 / FALL.gentle),
+      perMetreMaxMm: round1(1000 / FALL.steep)
+    };
+  }
+
   // The smallest gutter whose capacity carries the flow to a single outlet.
   // Returns null when even the largest gutter can't on its own, which means the
   // run needs splitting with more downpipes (handled in plan()).
@@ -274,6 +293,11 @@
     // eaves, so its length is the eaves, not the slope depth.
     var parts = gutterParts(eaves * 1000, downpipes, { dropMm: (toM(input.drop, unit) || 0) * 1000 });
 
+    // The gutter falls along the eaves towards its outlet. An end outlet makes
+    // the whole length fall; a centre outlet splits it, each side tipping inwards.
+    var fallLengthM = outlet === "centre" ? eaves / 2 : eaves;
+    var fallDrop = gutterFall(fallLengthM);
+
     return {
       unit: unit,
       pitch: round1(pitch),
@@ -295,8 +319,13 @@
       split: split,
       parts: parts,
       // A gutter laid dead level works to these figures; a gentle fall towards
-      // the outlet lets it carry a little more and clears standing water.
-      fall: "1:600 towards the outlet (about 1.7 mm per metre)"
+      // the outlet lets it carry a little more and clears standing water. The
+      // drop is worked out for the length that actually falls (the whole run to
+      // an end outlet, half of it each way to a centre outlet).
+      fallDrop: fallDrop,
+      fall: "1:600 to 1:350 towards the outlet, about " + fallDrop.minDropMm +
+        " to " + fallDrop.maxDropMm + " mm of drop over the " + fallDrop.lengthM + " m" +
+        (outlet === "centre" ? " to the centre outlet" : " run")
     };
   }
 
@@ -308,6 +337,7 @@
     pickGutter: pickGutter,
     downpipesFor: downpipesFor,
     gutterParts: gutterParts,
+    gutterFall: gutterFall,
     soakaway: soakaway,
     plan: plan,
     SOAKAWAY: SOAKAWAY,
