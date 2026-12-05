@@ -152,3 +152,32 @@ test("soakaway: no area gives a zero volume, not NaN", () => {
   assert.strictEqual(s.storeVolumeM3, 0);
   assert.strictEqual(s.minDistanceM, 5);
 });
+
+// --- gutter fall ---
+
+test("gutterFall gives the drop over the run at 1:600 and 1:350", () => {
+  // Over an 8 m run: 1:600 = 13.3 mm, 1:350 = 22.9 mm.
+  var f = S.gutterFall(8);
+  assert.strictEqual(f.lengthM, 8);
+  assert.strictEqual(f.minDropMm, 13.3);
+  assert.strictEqual(f.maxDropMm, 22.9);
+  assert.strictEqual(f.perMetreMinMm, 1.7);
+});
+
+test("gutterFall of a zero or missing run is zero drop", () => {
+  var f = S.gutterFall(0);
+  assert.strictEqual(f.minDropMm, 0);
+  assert.strictEqual(f.maxDropMm, 0);
+});
+
+test("plan falls over the whole run to an end outlet", () => {
+  var r = S.plan({ eaves: "8", run: "4", pitch: "30", outlet: "end", unit: "m" });
+  assert.strictEqual(r.fallDrop.lengthM, 8);
+  assert.match(r.fall, /over the 8 m run/);
+});
+
+test("plan falls over half the run to a centre outlet", () => {
+  var r = S.plan({ eaves: "8", run: "4", pitch: "30", outlet: "centre", unit: "m" });
+  assert.strictEqual(r.fallDrop.lengthM, 4); // each side tips to the middle
+  assert.match(r.fall, /to the centre outlet/);
+});
