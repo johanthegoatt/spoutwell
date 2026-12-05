@@ -13,6 +13,7 @@ With **Drip the raindrop**, who keeps an eye on the run.
 - **The gutter** — the smallest standard half-round gutter whose rated capacity carries that flow, with the matching outlet size.
 - **The downpipes** — one at the end of the run carries the whole flow; one in the middle is fed from both ends, so the same gutter drains about twice the roof. If even the largest gutter can't take the whole run to one outlet, Spoutwell splits it into enough downpipes that each section stays inside the limit.
 - **Headroom** — how much of the gutter's rated flow the design actually uses, so a run close to the limit is obvious and you can step up a size or add a drop.
+- **The fall** — how far to tip the gutter towards its outlet, worked out for your run: about 1:600 to 1:350, which is the drop in millimetres from the far end down to the outlet (half the run each way for a centre outlet). The capacity table is for a level gutter, so any fall is a bonus that also clears standing water.
 
 ## Why the numbers
 
